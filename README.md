@@ -1,6 +1,6 @@
 # Easypanel MCP Server
 
-MCP Server para gerenciar o Easypanel - crie projetos, serviços, faça deploys e monitore sua infraestrutura diretamente do Kiro.
+MCP Server para gerenciar o Easypanel - crie projetos, serviços, faça deploys e monitore sua infraestrutura diretamente do Kiro ou qualquer cliente MCP.
 
 ## Funcionalidades
 
@@ -8,27 +8,71 @@ MCP Server para gerenciar o Easypanel - crie projetos, serviços, faça deploys 
 - **Serviços**: Criar, deploy, habilitar/desabilitar, configurar serviços (app, mysql, postgres, redis, etc.)
 - **Configuração**: Atualizar variáveis de ambiente, domínios, portas, recursos
 - **Deploy**: Deploy via Docker image, GitHub ou Git URL
-- **Monitoramento**: Logs de serviços, estatísticas do sistema
+- **Monitoramento**: Estatísticas do sistema (CPU, RAM, disco)
 - **Settings**: Gerenciar domínio do painel, reiniciar serviços, limpar Docker
 
-## Instalação
+## Deploy no Easypanel (Recomendado)
+
+### 1. Criar o serviço
+
+1. No Easypanel, crie um novo serviço do tipo **App**
+2. Configure a fonte como **GitHub**: `Folkz1/mcp-easypanel`
+3. Selecione **Dockerfile** como método de build
+4. Clique em **Salvar**
+
+### 2. Configurar variáveis de ambiente
+
+Vá em **Ambiente** e adicione:
+
+```
+EASYPANEL_URL=https://seu-easypanel.com
+EASYPANEL_EMAIL=seu-email@exemplo.com
+EASYPANEL_PASSWORD=sua-senha
+```
+
+### 3. Configurar domínio (IMPORTANTE!)
+
+Vá em **Domínios** e configure:
+- **Porta: 3000** (o servidor roda na porta 3000, não 80!)
+- HTTPS habilitado
+
+### 4. Deploy
+
+Clique em **Implantar** e aguarde o build completar.
+
+### 5. Conectar ao Kiro
+
+Adicione ao seu `~/.kiro/settings/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "easypanel": {
+      "url": "https://seu-dominio.easypanel.host/sse",
+      "disabled": false,
+      "autoApprove": ["list_projects", "get_system_stats"]
+    }
+  }
+}
+```
+
+## Instalação Local (Alternativa)
 
 ```bash
-cd easypanel-mcp-server
+git clone https://github.com/Folkz1/mcp-easypanel.git
+cd mcp-easypanel
 npm install
 npm run build
 ```
 
-## Configuração no Kiro
-
-Adicione ao seu arquivo `.kiro/settings/mcp.json`:
+Adicione ao `~/.kiro/settings/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "easypanel": {
       "command": "node",
-      "args": ["C:/caminho/para/easypanel-mcp-server/dist/index.js"],
+      "args": ["/caminho/para/mcp-easypanel/dist/index.js"],
       "env": {
         "EASYPANEL_URL": "https://seu-easypanel.com",
         "EASYPANEL_EMAIL": "seu-email@exemplo.com",
@@ -39,9 +83,13 @@ Adicione ao seu arquivo `.kiro/settings/mcp.json`:
 }
 ```
 
-## Configuração
+## Endpoints
 
-Use as mesmas credenciais (email e senha) que você usa para fazer login no Easypanel.
+| Endpoint | Descrição |
+|----------|-----------|
+| `/health` | Health check - retorna `{"status":"ok"}` |
+| `/sse` | Endpoint SSE para conexão MCP |
+| `/message` | Endpoint para mensagens MCP |
 
 ## Tools Disponíveis
 
@@ -62,19 +110,15 @@ Use as mesmas credenciais (email e senha) que você usa para fazer login no Easy
 
 ### Configuração de Serviços
 - `update_service_env` - Atualiza variáveis de ambiente
-- `update_service_domains` - Configura domínios
 - `update_service_source_image` - Deploy via Docker image
 - `update_service_source_github` - Deploy via GitHub
 - `update_service_source_git` - Deploy via Git URL
 - `update_service_resources` - Configura CPU/memória
 - `update_service_ports` - Configura portas expostas
 
-### Logs & Monitoramento
-- `get_service_logs` - Obtém logs de um serviço
+### Monitoramento & Settings
 - `get_system_stats` - Estatísticas do sistema (CPU, RAM, disco)
 - `get_monitor_data` - Dados de monitoramento
-
-### Settings
 - `get_server_ip` - IP do servidor
 - `get_panel_domain` - Domínio do painel
 - `set_panel_domain` - Define domínio do painel
@@ -86,26 +130,13 @@ Use as mesmas credenciais (email e senha) que você usa para fazer login no Easy
 
 ## Exemplos de Uso
 
-### Criar um projeto e serviço
-```
-"Crie um projeto chamado 'meu-app' no Easypanel"
-"Adicione um serviço app chamado 'frontend' no projeto meu-app"
-"Configure o serviço para usar a imagem nginx:latest"
-"Faça o deploy do serviço"
-```
-
-### Monitorar
 ```
 "Liste todos os projetos do Easypanel"
-"Mostre os logs do serviço frontend do projeto meu-app"
+"Crie um projeto chamado 'meu-app'"
+"Adicione um serviço postgres ao projeto meu-app"
+"Faça deploy do serviço frontend"
 "Qual o uso de CPU e memória do servidor?"
-```
-
-### Configurar
-```
-"Adicione a variável DATABASE_URL ao serviço backend"
-"Configure o domínio app.meusite.com para o serviço frontend"
-"Aumente a memória do serviço para 512MB"
+"Limpe as imagens Docker não utilizadas"
 ```
 
 ## Licença
