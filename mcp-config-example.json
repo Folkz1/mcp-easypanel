@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "easypanel": {
+      "command": "node",
+      "args": ["CAMINHO_COMPLETO/easypanel-mcp-server/dist/index.js"],
+      "env": {
+        "EASYPANEL_URL": "https://seu-easypanel.exemplo.com",
+        "EASYPANEL_EMAIL": "seu-email@exemplo.com",
+        "EASYPANEL_PASSWORD": "sua-senha"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

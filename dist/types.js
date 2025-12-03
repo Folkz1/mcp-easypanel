@@ -1,0 +1,2 @@
+// Easypanel API Types
+export {};
